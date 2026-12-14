@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>St. Augustine · Mar 26–28</title>
+<meta name="theme-color" content="#0b1033">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#0b1033; --indigo:#1c1f5e; --violet:#4a2f7a; --dusk:#8a4b86; --glow:#e9967a;
+    --gold:#f5c84c; --gold-soft:rgba(245,200,76,.18); --blue:#4f7cff;
+    --text:#f6f1ff; --muted:rgba(246,241,255,.68); --card:rgba(255,255,255,.07);
+    --line:rgba(255,255,255,.14); --radius:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:"DM Sans",system-ui,sans-serif;color:var(--text);
+    background:var(--night);overflow-x:hidden;
+  }
+  .sky{
+    position:fixed;inset:0;z-index:-2;
+    background:linear-gradient(180deg,#070a26 0%,var(--indigo) 30%,var(--violet) 62%,var(--dusk) 84%,var(--glow) 100%);
+  }
+  .sky::before,.sky::after{
+    content:"";position:absolute;inset:0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 8%,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 28% 18%,#fff 50%,transparent 51%),
+      radial-gradient(1.5px 1.5px at 44% 5%,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 63% 14%,#fff 50%,transparent 51%),
+      radial-gradient(2px 2px at 81% 9%,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 92% 24%,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 7% 30%,#fff 50%,transparent 51%),
+      radial-gradient(1.5px 1.5px at 35% 34%,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 72% 38%,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 55% 44%,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 18% 52%,#fff 50%,transparent 51%),
+      radial-gradient(1.5px 1.5px at 88% 50%,#fff 50%,transparent 51%);
+    opacity:.85;animation:twinkle 5s ease-in-out infinite alternate;
+  }
+  .sky::after{transform:translate(3%,6%) scale(1.1);opacity:.5;animation-delay:2.5s}
+  @keyframes twinkle{from{opacity:.35}to{opacity:.9}}
+
+  main{max-width:640px;margin:0 auto;padding:22px 18px 120px}
+  .serif{font-family:"Playfair Display",Georgia,serif}
+
+  /* header */
+  header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:8px 0 22px}
+  .kicker{font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+  h1{font-family:"Playfair Display",serif;font-weight:700;font-size:2.4rem;line-height:1.05;margin:.25em 0 .1em}
+  .tag{font-family:"Playfair Display",serif;font-style:italic;color:var(--muted);margin:0}
+  .me-chip{
+    flex-shrink:0;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;
+    background:var(--card);border:1px solid var(--line);color:var(--text);font:inherit;font-size:.85rem;cursor:pointer;
+  }
+
+  /* avatars */
+  .av{
+    width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;
+    font-size:.72rem;font-weight:700;color:#14123a;border:2px solid rgba(11,16,51,.6);
+  }
+  .avs{display:flex}
+  .avs .av{margin-left:-7px}
+  .avs .av:first-child{margin-left:0}
+
+  /* cards */
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 14px 12px;margin-bottom:12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  }
+  .card.fav{border-color:rgba(245,200,76,.55);box-shadow:0 0 0 1px rgba(245,200,76,.2),0 8px 30px rgba(245,200,76,.08)}
+  .card.featured{
+    background:linear-gradient(135deg,rgba(245,200,76,.2),rgba(79,124,255,.18));
+    border-color:rgba(245,200,76,.7);
+  }
+  .row{display:flex;gap:12px;align-items:flex-start}
+  .emoji{font-size:1.7rem;line-height:1;width:38px;text-align:center;flex-shrink:0;padding-top:2px}
+  .grow{flex:1;min-width:0}
+  .title{font-weight:700;font-size:1.02rem;margin:0}
+  .note{color:var(--muted);font-size:.88rem;margin:3px 0 0;line-height:1.4}
+  .meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .count{font-size:.8rem;color:var(--muted);margin-left:8px}
+  .badge{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:700}
+  .time{font-size:.8rem;color:var(--gold);font-weight:700;letter-spacing:.04em;margin-bottom:2px}
+
+  .btns{display:flex;gap:8px}
+  button.b{
+    font:inherit;font-size:.84rem;font-weight:500;border-radius:999px;padding:7px 13px;cursor:pointer;
+    border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);
+  }
+  button.b:active{transform:scale(.97)}
+  button.b.vote.on{background:var(--gold);color:#1a1640;border-color:var(--gold);font-weight:700}
+  button.b.primary{background:var(--gold);color:#1a1640;border-color:var(--gold);font-weight:700}
+  button.b.ghost{background:transparent}
+  button.b.danger{color:#ffb4b4}
+
+  /* days */
+  .day{margin-bottom:26px}
+  .day h2{font-family:"Playfair Display",serif;font-style:italic;font-weight:500;font-size:1.6rem;margin:0 0 2px}
+  .day .date{color:var(--muted);font-size:.85rem;margin-bottom:12px}
+  .empty{color:var(--muted);font-size:.9rem;border:1px dashed var(--line);border-radius:var(--radius);padding:16px;text-align:center}
+  .intro{color:var(--muted);font-size:.92rem;margin:-6px 0 16px;line-height:1.45}
+  .section-h{font-family:"Playfair Display",serif;font-size:1.25rem;margin:22px 0 10px}
+
+  /* nav */
+  nav{
+    position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));
+    display:flex;gap:4px;padding:5px;border-radius:999px;z-index:5;
+    background:rgba(11,16,51,.75);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  }
+  nav button{white-space:nowrap;
+    font:inherit;font-size:.9rem;font-weight:500;border:0;border-radius:999px;padding:10px 18px;
+    background:transparent;color:var(--muted);cursor:pointer;
+  }
+  nav button.on{background:var(--gold);color:#1a1640;font-weight:700}
+
+  /* who are you */
+  .who{text-align:center;padding-top:6vh}
+  .who h1{font-size:2.8rem}
+  .who p{color:var(--muted)}
+  .group-label{font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:26px 0 10px}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .pick{
+    font:inherit;padding:16px 10px;border-radius:var(--radius);cursor:pointer;color:var(--text);
+    background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:8px;
+    font-size:1rem;font-weight:500;
+  }
+  .pick .av{width:44px;height:44px;font-size:1.1rem}
+  .pick:active{transform:scale(.97)}
+  .heart{color:var(--gold);font-size:.8rem;margin:-4px 0 6px;opacity:.8}
+
+  /* dialogs */
+  dialog{
+    border:1px solid var(--line);border-radius:22px;padding:20px;width:min(92vw,440px);
+    background:#1b1a4a;color:var(--text);
+  }
+  dialog::backdrop{background:rgba(5,6,25,.6);backdrop-filter:blur(3px)}
+  dialog h3{font-family:"Playfair Display",serif;font-size:1.4rem;margin:0 0 14px}
+  label{display:block;font-size:.8rem;color:var(--muted);margin:12px 0 5px}
+  input,select,textarea{
+    width:100%;font:inherit;font-size:16px;color:var(--text);background:rgba(255,255,255,.07);
+    border:1px solid var(--line);border-radius:12px;padding:10px 12px;
+  }
+  select option{color:#111}
+  .two{display:grid;grid-template-columns:80px 1fr;gap:10px}
+  .two2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+
+  #toast{
+    position:fixed;left:50%;top:16px;transform:translate(-50%,-80px);transition:transform .3s;
+    background:#2a2766;border:1px solid var(--line);padding:10px 16px;border-radius:999px;font-size:.88rem;z-index:20;
+  }
+  #toast.show{transform:translate(-50%,0)}
+  .demo{font-size:.78rem;color:#1a1640;background:var(--gold);border-radius:10px;padding:8px 12px;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div class="sky"></div>
+<main id="app"></main>
+<div id="toast"></div>
+
+<dialog id="addDlg">
+  <form id="addForm" method="dialog">
+    <h3>Suggest something</h3>
+    <div class="two">
+      <div><label for="fEmoji">Emoji</label><input id="fEmoji" maxlength="4" placeholder="✨"></div>
+      <div><label for="fTitle">What is it?</label><input id="fTitle" required maxlength="60" placeholder="Sunset dinner on the bay"></div>
+    </div>
+    <label for="fNote">Details (optional)</label>
+    <textarea id="fNote" rows="2" maxlength="160" placeholder="Price, link, why it's fun…"></textarea>
+    <div class="two2">
+      <div><label for="fDay">Put it on…</label>
+        <select id="fDay"><option value="">Ideas to vote on</option><option value="fri">Friday</option><option value="sat">Saturday</option><option value="sun">Sunday</option></select>
+      </div>
+      <div><label for="fTime">Time (optional)</label><input id="fTime" type="time"></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="b ghost" data-close>Cancel</button>
+      <button type="submit" class="b primary">Add</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="planDlg">
+  <form id="planForm" method="dialog">
+    <h3 id="planTitle">Add to the plan</h3>
+    <div class="two2">
+      <div><label for="pDay">Day</label>
+        <select id="pDay"><option value="fri">Friday, Mar 26</option><option value="sat">Saturday, Mar 27</option><option value="sun">Sunday, Mar 28</option></select>
+      </div>
+      <div><label for="pTime">Time (optional)</label><input id="pTime" type="time"></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="b ghost" data-close>Cancel</button>
+      <button type="submit" class="b primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module">
+/* =====================================================================
+   STEP 1 — Paste your Firebase config here (Firebase console →
+   Project settings → Your apps → Web app → "firebaseConfig").
+   Until you do, the site runs in DEMO mode (votes only on this phone).
+   ===================================================================== */
+const firebaseConfig = {
+  apiKey: "PASTE_YOUR_API_KEY",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+
+/* ---------- The crew ---------- */
+const PEOPLE = [
+  { id: "jesus",     name: "Jesus",     color: "#f5c84c", group: "c1" },
+  { id: "estefania", name: "Estefania", color: "#ff9fb2", group: "c1" },
+  { id: "horacio",   name: "Horacio",   color: "#8fb3ff", group: "c2" },
+  { id: "alyssa",    name: "Alyssa",    color: "#c9a7ff", group: "c2" },
+  { id: "angel",     name: "Angel",     color: "#7fe0c4", group: "s" },
+  { id: "christian", name: "Christian", color: "#ffb37a", group: "s" },
+];
+const P = Object.fromEntries(PEOPLE.map(p => [p.id, p]));
+const MAJORITY = 4;
+
+const DAYS = [
+  { id: "fri", name: "Friday",   date: "March 26, 2027" },
+  { id: "sat", name: "Saturday", date: "March 27, 2027" },
+  { id: "sun", name: "Sunday",   date: "March 28, 2027" },
+];
+
+/* ---------- Starting ideas (added once, the first time anyone opens the site) ---------- */
+const SEED = [
+  { id: "concert",    emoji: "🎹", title: "La La Land in Concert", note: "The big night ✨ Add the time & venue once tickets are set.", day: "sat", time: "", pinned: true },
+  { id: "castillo",   emoji: "🏰", title: "Castillo de San Marcos", note: "The 1600s Spanish stone fort on the bay — the city's icon." },
+  { id: "stgeorge",   emoji: "🛍️", title: "St. George Street", note: "Pedestrian street of shops, snacks and old-city charm." },
+  { id: "lighthouse", emoji: "🗼", title: "St. Augustine Lighthouse", note: "Climb the 219 steps for the best view in town." },
+  { id: "ghost",      emoji: "👻", title: "Ghost tour", note: "Walking or trolley ghost tour after dark." },
+  { id: "trolley",    emoji: "🚋", title: "Old Town Trolley", note: "Hop-on hop-off tour — easy way to see everything." },
+  { id: "flagler",    emoji: "🏛️", title: "Flagler College tour", note: "Gilded-age hotel turned college. Stunning inside." },
+  { id: "winery",     emoji: "🍷", title: "San Sebastian Winery", note: "Winery tour & tasting, rooftop bar upstairs." },
+  { id: "distillery", emoji: "🥃", title: "St. Augustine Distillery", note: "Tour + tasting in an old ice plant." },
+  { id: "gators",     emoji: "🐊", title: "Alligator Farm", note: "Zoological park — gators, birds, and a zipline." },
+  { id: "fountain",   emoji: "💧", title: "Fountain of Youth Park", note: "Archaeological park on the original settlement site." },
+  { id: "sunset",     emoji: "⛵", title: "Sunset sail", note: "Sailboat cruise on Matanzas Bay at golden hour." },
+  { id: "beach",      emoji: "🏖️", title: "St. Augustine Beach & Pier", note: "Lazy beach time, pier walk, beach-bar lunch." },
+  { id: "anastasia",  emoji: "🌿", title: "Anastasia State Park", note: "Dunes, quiet beach, kayaks & paddleboards." },
+  { id: "lightner",   emoji: "🖼️", title: "Lightner Museum", note: "Quirky museum in a gorgeous old hotel." },
+];
+
+/* ---------- Small helpers ---------- */
+const $ = s => document.querySelector(s);
+function h(tag, props = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  return el;
+}
+const store_get = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const store_set = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2400);
+}
+function fmtTime(t) {
+  if (!/^\d{2}:\d{2}$/.test(t || "")) return "";
+  let [hh, mm] = t.split(":").map(Number);
+  const ap = hh >= 12 ? "PM" : "AM"; hh = hh % 12 || 12;
+  return `${hh}:${String(mm).padStart(2, "0")} ${ap}`;
+}
+const avatar = id => {
+  const p = P[id]; if (!p) return null;
+  return h("span", { class: "av", style: `background:${p.color}`, title: p.name }, p.name[0]);
+};
+const voters = it => Object.keys(it.votes || {}).filter(id => P[id]);
+
+/* ---------- Data stores ---------- */
+const CONFIGURED = !!firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("PASTE");
+const seedDoc = s => { const { id, ...rest } = s; return { day: "", time: "", ...rest, votes: {}, createdBy: "seed", createdAt: Date.now() }; };
+
+async function firebaseStore() {
+  const V = "10.12.2";
+  const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+  const fs = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+  const db = fs.getFirestore(initializeApp(firebaseConfig));
+  const col = fs.collection(db, "activities");
+  const ref = id => fs.doc(db, "activities", id);
+  try {   // add the starting ideas exactly once
+    await fs.runTransaction(db, async tx => {
+      const meta = fs.doc(db, "meta", "seed");
+      if ((await tx.get(meta)).exists()) return;
+      for (const s of SEED) tx.set(ref(s.id), seedDoc(s));
+      tx.set(meta, { at: Date.now() });
+    });
+  } catch (e) { console.warn("Seeding skipped:", e); }
+  return {
+    live: true,
+    subscribe: (cb, err) => fs.onSnapshot(col, snap => cb(snap.docs.map(d => ({ id: d.id, ...d.data() }))), err),
+    add: item => fs.addDoc(col, { ...item, votes: {}, createdAt: Date.now() }),
+    update: (id, patch) => fs.updateDoc(ref(id), patch),
+    vote: (id, who, on) => fs.updateDoc(ref(id), { ["votes." + who]: on ? true : fs.deleteField() }),
+    remove: id => fs.deleteDoc(ref(id)),
+  };
+}
+
+function localStore() {
+  const KEY = "sta-demo-v1";
+  let items = null;
+  try { items = JSON.parse(store_get(KEY)); } catch {}
+  if (!Array.isArray(items)) items = SEED.map(s => ({ id: s.id, ...seedDoc(s) }));
+  let cb = null;
+  const emit = () => { store_set(KEY, JSON.stringify(items)); cb && cb(structuredClone(items)); };
+  const find = id => items.find(i => i.id === id);
+  return {
+    live: false,
+    subscribe: f => { cb = f; setTimeout(emit, 0); },
+    add: async item => { items.push({ ...item, id: "x" + Date.now().toString(36), votes: {}, createdAt: Date.now() }); emit(); },
+    update: async (id, patch) => { Object.assign(find(id) || {}, patch); emit(); },
+    vote: async (id, who, on) => { const it = find(id); if (!it) return; on ? it.votes[who] = true : delete it.votes[who]; emit(); },
+    remove: async id => { items = items.filter(i => i.id !== id); emit(); },
+  };
+}
+
+/* ---------- App state ---------- */
+let me = P[store_get("sta-me")] ? store_get("sta-me") : null;
+let tab = store_get("sta-tab") || "plan";
+let items = null;
+let loadError = null;
+let store = null;
+let planningId = null;
+
+const act = p => p.catch(e => { console.error(e); toast("Couldn't save — check your connection"); });
+
+/* ---------- Views ---------- */
+function whoView() {
+  const pick = p => h("button", { class: "pick", onclick: () => { me = p.id; store_set("sta-me", me); render(); } }, avatar(p.id), p.name);
+  const by = g => PEOPLE.filter(p => p.group === g);
+  return h("div", { class: "who" },
+    h("div", { class: "kicker" }, "March 26 – 28, 2027"),
+    h("h1", {}, "St. Augustine"),
+    h("p", { class: "tag" }, "a weekend under the stars"),
+    h("div", { class: "group-label" }, "Who's this?"),
+    h("div", { class: "pair" }, by("c1").map(pick)), h("div", { class: "heart" }, "♥"),
+    h("div", { class: "pair" }, by("c2").map(pick)), h("div", { class: "heart" }, "♥"),
+    h("div", { class: "pair" }, by("s").map(pick)),
+  );
+}
+
+function header() {
+  return h("header", {},
+    h("div", {},
+      h("div", { class: "kicker" }, "Mar 26 – 28, 2027"),
+      h("h1", {}, "St. Augustine"),
+      h("p", { class: "tag" }, "a weekend under the stars"),
+    ),
+    h("button", { class: "me-chip", title: "Switch person", onclick: () => { me = null; store_set("sta-me", null); render(); } },
+      avatar(me), P[me].name),
+  );
+}
+
+function voteRow(it, extra = []) {
+  const vs = voters(it), mine = !!(it.votes || {})[me];
+  return h("div", { class: "meta" },
+    h("div", { style: "display:flex;align-items:center" },
+      vs.length ? h("div", { class: "avs" }, vs.map(avatar)) : h("span", { class: "count", style: "margin:0" }, "No votes yet"),
+      vs.length ? h("span", { class: "count" }, `${vs.length}/${PEOPLE.length}`) : null),
+    h("div", { class: "btns" }, ...extra,
+      h("button", { class: "b vote" + (mine ? " on" : ""), onclick: () => act(store.vote(it.id, me, !mine)) }, mine ? "♥ Voted" : "♡ Vote"),
+    ),
+  );
+}
+
+function ideaCard(it) {
+  const n = voters(it).length;
+  const canDelete = it.createdBy === me;
+  return h("div", { class: "card" + (n >= MAJORITY ? " fav" : "") },
+    h("div", { class: "row" },
+      h("div", { class: "emoji" }, it.emoji || "✨"),
+      h("div", { class: "grow" },
+        n >= MAJORITY ? h("div", { class: "badge" }, "★ Group favorite") : null,
+        h("p", { class: "title" }, it.title),
+        it.note ? h("p", { class: "note" }, it.note) : null,
+        it.createdBy && P[it.createdBy] ? h("p", { class: "note", style: "font-size:.78rem" }, `Suggested by ${P[it.createdBy].name}`) : null,
+      ),
+    ),
+    voteRow(it, [
+      canDelete ? h("button", { class: "b ghost danger", onclick: () => { if (confirmDelete(it)) act(store.remove(it.id)); } }, "✕") : null,
+      h("button", { class: "b ghost", title: "Add to a day", onclick: () => openPlan(it) }, "📅 Plan"),
+    ]),
+  );
+}
+function confirmDelete(it) { return window.confirm?.(`Delete "${it.title}"?`) ?? true; }
+
+function planCard(it) {
+  const t = fmtTime(it.time);
+  return h("div", { class: "card" + (it.pinned ? " featured" : "") },
+    h("div", { class: "row" },
+      h("div", { class: "emoji" }, it.emoji || "✨"),
+      h("div", { class: "grow" },
+        it.pinned ? h("div", { class: "badge" }, "★ The main event") : null,
+        t ? h("div", { class: "time" }, t) : (it.pinned ? h("div", { class: "time" }, "Evening") : null),
+        h("p", { class: "title" }, it.title),
+        it.note ? h("p", { class: "note" }, it.note) : null,
+      ),
+    ),
+    h("div", { class: "meta" },
+      voters(it).length ? h("div", { class: "avs" }, voters(it).map(avatar)) : h("span"),
+      h("div", { class: "btns" },
+        h("button", { class: "b ghost", onclick: () => openPlan(it) }, it.pinned ? "Edit time" : "Move"),
+        it.pinned ? null : h("button", { class: "b ghost", onclick: () => act(store.update(it.id, { day: "", time: "" })) }, "Unplan"),
+      ),
+    ),
+  );
+}
+
+const byTime = (a, b) => {
+  const ta = a.time || "99:99", tb = b.time || "99:99";
+  return ta.localeCompare(tb) || (a.createdAt || 0) - (b.createdAt || 0);
+};
+
+function planView() {
+  return DAYS.map(d => {
+    const list = items.filter(i => i.day === d.id).sort(byTime);
+    return h("section", { class: "day" },
+      h("h2", {}, d.name), h("div", { class: "date" }, d.date),
+      list.length ? list.map(planCard) : h("div", { class: "empty" }, "Nothing planned yet — vote on ideas and add the winners."),
+    );
+  });
+}
+
+function voteView() {
+  const ideas = items.filter(i => !i.day).sort((a, b) => voters(b).length - voters(a).length || a.title.localeCompare(b.title));
+  const notVoted = ideas.filter(i => !(i.votes || {})[me]).length;
+  return [
+    h("p", { class: "intro" }, `Tap ♡ on everything you'd do. ${MAJORITY}+ votes makes it a group favorite — then add it to a day.`
+      + (ideas.length ? ` (${notVoted} you haven't voted on)` : "")),
+    ideas.length ? ideas.map(ideaCard) : h("div", { class: "empty" }, "Every idea is in the plan! Suggest something new."),
+  ];
+}
+
+function nav() {
+  const tb = (id, label) => h("button", { class: tab === id ? "on" : "", onclick: () => { tab = id; store_set("sta-tab", id); render(); scrollTo(0, 0); } }, label);
+  return h("nav", {},
+    tb("plan", "Itinerary"),
+    tb("vote", "Vote"),
+    h("button", { onclick: openAdd }, "＋ Idea"),
+  );
+}
+
+function render() {
+  const app = $("#app");
+  const y = scrollY;
+  app.replaceChildren();
+  document.querySelector("nav")?.remove();
+  if (!me) { app.append(whoView()); return; }
+  app.append(header());
+  if (store && !store.live) app.append(h("div", { class: "demo" }, "Demo mode: votes only save on this phone. Paste your Firebase config into index.html to share them."));
+  if (loadError) app.append(h("div", { class: "empty" }, loadError));
+  else if (!items) app.append(h("div", { class: "empty" }, "Loading the plan…"));
+  else app.append(...[tab === "vote" ? voteView() : planView()].flat(Infinity));
+  document.body.append(nav());
+  scrollTo(0, y);
+}
+
+/* ---------- Dialogs ---------- */
+document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
+
+function openAdd() {
+  $("#addForm").reset();
+  $("#addDlg").showModal();
+  setTimeout(() => $("#fTitle").focus(), 50);
+}
+$("#addForm").addEventListener("submit", e => {
+  const title = $("#fTitle").value.trim();
+  if (!title) { e.preventDefault(); return; }
+  const day = $("#fDay").value;
+  act(store.add({
+    emoji: $("#fEmoji").value.trim() || "✨", title, note: $("#fNote").value.trim(),
+    day, time: day ? $("#fTime").value : "", createdBy: me,
+  }));
+  toast(day ? "Added to the plan" : "Idea added — go vote!");
+});
+
+function openPlan(it) {
+  planningId = it.id;
+  $("#planTitle").textContent = it.title;
+  $("#pDay").value = it.day || "fri";
+  $("#pTime").value = it.time || "";
+  $("#pDay").disabled = !!it.pinned;
+  $("#planDlg").showModal();
+}
+$("#planForm").addEventListener("submit", () => {
+  if (!planningId) return;
+  const it = items.find(i => i.id === planningId);
+  const patch = { time: $("#pTime").value };
+  if (!it?.pinned) patch.day = $("#pDay").value;
+  act(store.update(planningId, patch));
+  if (!it?.pinned) toast("On the itinerary ✨");
+  planningId = null;
+});
+
+/* ---------- Start ---------- */
+render();
+(async () => {
+  const timer = setTimeout(() => { if (!items) { loadError = "Still loading… check your connection, then refresh."; render(); } }, 10000);
+  try {
+    store = CONFIGURED ? await firebaseStore() : localStore();
+  } catch (e) {
+    console.error(e);
+    store = localStore();
+    toast("Couldn't reach the database — demo mode");
+  }
+  store.subscribe(list => { clearTimeout(timer); loadError = null; items = list; render(); },
+    e => { console.error(e); loadError = "Couldn't load the plan. Check the Firestore rules (see setup steps)."; render(); });
+})();
+</script>
+</body>
+</html>
