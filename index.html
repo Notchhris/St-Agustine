@@ -88,6 +88,18 @@
   .links a{font-size:.78rem;color:var(--text);text-decoration:none;padding:4px 10px;border-radius:999px;
     background:rgba(255,255,255,.08);border:1px solid var(--line)}
   .links a:active{background:rgba(255,255,255,.16)}
+  .stay{padding:0;overflow:hidden}
+  .stay.booked{border-color:#7fe0c4;box-shadow:0 0 0 1px rgba(127,224,196,.35),0 8px 30px rgba(127,224,196,.12)}
+  .gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:3/2;background:rgba(0,0,0,.25)}
+  .gallery::-webkit-scrollbar{display:none}
+  .gallery img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}
+  .gwrap{position:relative}
+  .gcount{position:absolute;right:10px;bottom:10px;font-size:.72rem;background:rgba(11,16,51,.7);padding:3px 9px;border-radius:999px;pointer-events:none}
+  .gbadge{position:absolute;left:10px;top:10px;font-size:.75rem;font-weight:700;background:#7fe0c4;color:#10302a;padding:4px 10px;border-radius:999px}
+  .stay-body{padding:14px}
+  .price{font-family:"Playfair Display",serif;font-size:1.7rem;font-weight:700;color:var(--gold);margin:6px 0 0}
+  .price small{font-family:"DM Sans",sans-serif;font-size:.8rem;font-weight:500;color:var(--muted)}
+  .facts{color:var(--muted);font-size:.82rem;margin:4px 0 0}
   .badge{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:700}
   .time{font-size:.8rem;color:var(--gold);font-weight:700;letter-spacing:.04em;margin-bottom:2px}
 
@@ -116,7 +128,7 @@
     display:flex;gap:4px;padding:5px;border-radius:999px;z-index:5;
     background:rgba(11,16,51,.75);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   }
-  nav button{white-space:nowrap;
+  nav button{white-space:nowrap;padding:10px 13px !important;
     font:inherit;font-size:.9rem;font-weight:500;border:0;border-radius:999px;padding:10px 18px;
     background:transparent;color:var(--muted);cursor:pointer;
   }
@@ -214,7 +226,7 @@
 <dialog id="resetDlg">
   <form id="resetForm" method="dialog">
     <h3>Reset the whole trip?</h3>
-    <p class="note" style="margin:0 0 6px">This deletes every vote, suggested idea and planned activity for everyone, and puts back the original ideas and the concert. It can't be undone.</p>
+    <p class="note" style="margin:0 0 6px">This deletes every vote, Airbnb pick, suggested idea and planned activity for everyone, and puts back the original ideas and the concert. It can't be undone.</p>
     <label for="resetIn">Type RESET to confirm</label>
     <input id="resetIn" autocomplete="off" autocapitalize="characters">
     <div class="actions">
@@ -298,6 +310,29 @@ const SEED = [
   { id: "lightner",   emoji: "🖼️", title: "Lightner Museum", note: "Quirky museum in a gorgeous old hotel." },
 ];
 
+/* ---------- Airbnb options (prices = total for Mar 26–28, split by 6) ---------- */
+const STAY_URL = id => `https://www.airbnb.com/rooms/${id}?check_in=2027-03-26&check_out=2027-03-28&adults=6`;
+const PICS = (base, files) => files.map(f => `https://a0.muscache.com/im/pictures/${base}/${f}?im_w=720`);
+const STAYS = [
+  { id: "fullerwood", room: "46548196", total: 977.86,
+    title: "Stunning Home Close to Beach & Downtown",
+    facts: "Fullerwood · 3 bedrooms · 5 beds · 2 baths",
+    pics: PICS("miso/Hosting-46548196/original", ["99800131-df6f-4d8b-a355-6e953b6a9d27.jpeg","974352ec-cd47-4189-b52c-60d24621c185.jpeg","33ad2915-acfa-4977-a53f-abb57df2370a.jpeg","b84f475b-b3e9-4ef8-b1c8-d64da5095d1d.jpeg","fea4eeb0-3d9e-4287-9683-3e56e2a44e35.jpeg","2cf54bd5-12d3-4872-8978-215eae71efc9.jpeg","361b24aa-ca71-4cab-bf17-c4efcd31428e.jpeg"]) },
+  { id: "stylish", room: "1562493206378846667", total: 678.87,
+    title: "Stylish & Spacious, Near Downtown",
+    facts: "~8 min to downtown · 3 bedrooms · 6 beds · 2 baths",
+    pics: PICS("prohost-api/Hosting-1562493206378846667/original", ["c9ed6f7a-df9b-4c23-8c42-55f1da3c3c4c.jpeg","ab3dc156-396b-45c6-8b9a-72424fc2ca4c.jpeg","2d1dec74-acd8-4493-8c03-71042325c5cd.jpeg","c0d1f855-d271-4cb9-bfd2-7eb60fe06099.jpeg","0bea249e-03cb-4170-9960-a7d2c5703f63.jpeg","f3f474e3-9a66-47b3-bfb3-030525b3f12b.jpeg","70422763-9e02-4071-8146-80957db4cb99.jpeg","1e9cad55-40d2-44f4-8d35-f58b80084514.jpeg"]) },
+  { id: "rollins", room: "1819007326923187823", total: 663.50,
+    title: "Rollins House, 1 Mile to Historic Downtown",
+    facts: "West King · 3 bedrooms · 3 queen beds · 1 bath",
+    pics: PICS("hosting/Hosting-1819007326923187823/original", ["f6d7368c-5ef4-4da6-bd0c-35236c76f1e4.jpeg","78811d62-28db-4407-afe6-3f8544a31481.jpeg","f708f33e-2322-4741-9c72-bdf3ed58d640.jpeg","4e38eb19-7c8c-4184-86fa-ad4fa3244c77.png","22fa1d71-3fc5-4860-b1be-6bb55273f620.png","6b436542-b620-4173-8334-ca37bff1c1f9.png","6e2f6270-cee2-4967-83bd-7b74a4768ef7.png","f47199e2-6924-4461-9423-c77b3ac600e9.png"]) },
+  { id: "designer", room: "557205886286358412", total: 916.97,
+    title: "Modern Designer's Retreat, Lofted & Airy",
+    facts: "West King · 3 bedrooms · 2 king + 1 double · 2 baths",
+    pics: PICS("prohost-api/Hosting-557205886286358412/original", ["1f3b872a-7145-48ae-beba-c74fc6f273b2.jpeg","8848d9d8-6727-4b21-939a-b868936dfce2.jpeg","3a5dc065-31c7-4003-9614-e0c22e42d9de.jpeg","0732e92c-c769-48d1-8625-38493b3e1dcc.jpeg","8341ed4e-b91f-4215-b15b-7379c119e31b.jpeg"]) },
+];
+const money = n => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
 /* ---------- Small helpers ---------- */
 const $ = s => document.querySelector(s);
 function h(tag, props = {}, ...kids) {
@@ -349,6 +384,7 @@ async function firebaseStore() {
   const db = fs.getFirestore(initializeApp(firebaseConfig));
   const col = fs.collection(db, "activities");
   const ref = id => fs.doc(db, "activities", id);
+  const stayRef = fs.doc(db, "meta", "stay");
   // Add the starting ideas whenever the trip is empty. The concert can't be deleted
   // from the site, so if it's missing the database was wiped and needs refilling.
   try {
@@ -372,12 +408,16 @@ async function firebaseStore() {
     update: (id, patch) => fs.updateDoc(ref(id), patch),
     vote: (id, who, on) => fs.updateDoc(ref(id), { ["votes." + who]: on ? true : fs.deleteField() }),
     remove: id => fs.deleteDoc(ref(id)),
+    subscribeStay: cb => fs.onSnapshot(stayRef, s => cb(s.exists() ? s.data() : {}), e => console.error(e)),
+    pickStay: (who, id) => fs.setDoc(stayRef, { picks: { [who]: id || fs.deleteField() } }, { merge: true }),
+    setBooked: id => fs.setDoc(stayRef, { booked: id || fs.deleteField() }, { merge: true }),
     reset: async () => {   // wipe everything and put the starting ideas back, in one step
       const snap = await fs.getDocs(col);
       const batch = fs.writeBatch(db);
       const seedIds = new Set(SEED.map(s => s.id));
       snap.docs.forEach(d => { if (!seedIds.has(d.id)) batch.delete(d.ref); });
       for (const s of SEED) batch.set(ref(s.id), seedDoc(s));
+      batch.delete(stayRef);
       await batch.commit();
     },
   };
@@ -391,6 +431,9 @@ function localStore() {
   let cb = null;
   const emit = () => { store_set(KEY, JSON.stringify(items)); cb && cb(structuredClone(items)); };
   const find = id => items.find(i => i.id === id);
+  let stay = {}, scb = null;
+  try { stay = JSON.parse(store_get(KEY + "-stay")) || {}; } catch {}
+  const emitStay = () => { store_set(KEY + "-stay", JSON.stringify(stay)); scb && scb(structuredClone(stay)); };
   return {
     live: false,
     subscribe: f => { cb = f; setTimeout(emit, 0); },
@@ -398,7 +441,10 @@ function localStore() {
     update: async (id, patch) => { Object.assign(find(id) || {}, patch); emit(); },
     vote: async (id, who, on) => { const it = find(id); if (!it) return; on ? it.votes[who] = true : delete it.votes[who]; emit(); },
     remove: async id => { items = items.filter(i => i.id !== id); emit(); },
-    reset: async () => { items = SEED.map(s => ({ id: s.id, ...seedDoc(s) })); emit(); },
+    reset: async () => { items = SEED.map(s => ({ id: s.id, ...seedDoc(s) })); stay = {}; emit(); emitStay(); },
+    subscribeStay: f => { scb = f; setTimeout(emitStay, 0); },
+    pickStay: async (who, id) => { stay.picks = stay.picks || {}; id ? stay.picks[who] = id : delete stay.picks[who]; emitStay(); },
+    setBooked: async id => { id ? stay.booked = id : delete stay.booked; emitStay(); },
   };
 }
 
@@ -409,6 +455,7 @@ let items = null;
 let loadError = null;
 let store = null;
 let planningId = null;
+let stay = { picks: {} };
 
 const act = p => p.catch(e => { console.error(e); toast("Couldn't save — check your connection"); });
 
@@ -522,11 +569,58 @@ function voteView() {
   ];
 }
 
+function stayView() {
+  const picks = stay.picks || {}, booked = stay.booked;
+  const pickers = id => PEOPLE.filter(p => picks[p.id] === id).map(p => p.id);
+  const list = [...STAYS].sort((a, b) =>
+    (b.id === booked) - (a.id === booked) || pickers(b.id).length - pickers(a.id).length || a.total - b.total);
+  const mine = picks[me];
+  return [
+    h("p", { class: "intro" }, booked
+      ? "We're booked! ✨ The others are here for reference."
+      : "Pick your one favorite. Swipe the photos, then tap “This one”. You can change your pick anytime."),
+    list.map(s => {
+      const ps = pickers(s.id), isMine = mine === s.id, isBooked = booked === s.id;
+      const gal = h("div", { class: "gallery", "data-stay": s.id },
+        s.pics.map((src, i) => {
+          const img = h("img", { src, alt: `${s.title} photo ${i + 1}`, loading: i ? "lazy" : "eager", referrerpolicy: "no-referrer" });
+          img.addEventListener("error", () => img.remove());
+          return img;
+        }));
+      const count = h("div", { class: "gcount" }, `1 / ${s.pics.length}`);
+      gal.addEventListener("scroll", () => {
+        const n = gal.children.length || 1;
+        count.textContent = `${Math.min(n, Math.round(gal.scrollLeft / gal.clientWidth) + 1)} / ${n}`;
+      }, { passive: true });
+      return h("div", { class: "card stay" + (isBooked ? " booked" : "") },
+        h("div", { class: "gwrap" }, gal, count, isBooked ? h("div", { class: "gbadge" }, "Booked ✓") : null),
+        h("div", { class: "stay-body" },
+          h("p", { class: "title" }, s.title),
+          h("p", { class: "facts" }, s.facts),
+          h("p", { class: "price" }, money(s.total / PEOPLE.length), " ", h("small", {}, "per person")),
+          h("p", { class: "facts" }, `${money(s.total)} total for 2 nights`),
+          h("div", { class: "links" }, h("a", { href: STAY_URL(s.room), target: "_blank", rel: "noopener" }, "🏠 View on Airbnb")),
+          h("div", { class: "meta" },
+            h("div", { style: "display:flex;align-items:center" },
+              ps.length ? h("div", { class: "avs" }, ps.map(avatar)) : h("span", { class: "count", style: "margin:0" }, "No picks yet"),
+              ps.length ? h("span", { class: "count" }, `${ps.length}/${PEOPLE.length}`) : null),
+            h("div", { class: "btns" },
+              isAdmin() ? h("button", { class: "b ghost", onclick: () => act(store.setBooked(isBooked ? null : s.id)) }, isBooked ? "Unbook" : "Mark booked") : null,
+              h("button", { class: "b vote" + (isMine ? " on" : ""), onclick: () => act(store.pickStay(me, isMine ? null : s.id)) }, isMine ? "✓ My pick" : "This one"),
+            ),
+          ),
+        ),
+      );
+    }),
+  ];
+}
+
 function nav() {
   const tb = (id, label) => h("button", { class: tab === id ? "on" : "", onclick: () => { tab = id; store_set("sta-tab", id); render(); scrollTo(0, 0); } }, label);
   return h("nav", {},
     tb("plan", "Itinerary"),
     tb("vote", "Vote"),
+    tb("stay", "Stay"),
     h("button", { onclick: openAdd }, "＋ Idea"),
   );
 }
@@ -534,6 +628,8 @@ function nav() {
 function render() {
   const app = $("#app");
   const y = scrollY;
+  const galPos = {};
+  app.querySelectorAll(".gallery").forEach(g => galPos[g.dataset.stay] = g.scrollLeft);
   app.replaceChildren();
   document.querySelector("nav")?.remove();
   if (!me) { app.append(whoView()); return; }
@@ -541,7 +637,8 @@ function render() {
   if (store && !store.live) app.append(h("div", { class: "demo" }, "Demo mode: votes only save on this phone. Paste your Firebase config into index.html to share them."));
   if (loadError) app.append(h("div", { class: "empty" }, loadError));
   else if (!items) app.append(h("div", { class: "empty" }, "Loading the plan…"));
-  else app.append(...[tab === "vote" ? voteView() : planView()].flat(Infinity));
+  else app.append(...[tab === "vote" ? voteView() : tab === "stay" ? stayView() : planView()].flat(Infinity));
+  app.querySelectorAll(".gallery").forEach(g => { if (galPos[g.dataset.stay]) { g.scrollLeft = galPos[g.dataset.stay]; g.dispatchEvent(new Event("scroll")); } });
   document.body.append(nav());
   scrollTo(0, y);
 }
@@ -634,6 +731,7 @@ render();
     store = localStore();
     toast("Couldn't reach the database — demo mode");
   }
+  store.subscribeStay(d => { stay = { picks: {}, ...d }; if (items) render(); });
   store.subscribe(list => { clearTimeout(timer); loadError = null; items = list; render(); },
     e => { console.error(e); loadError = "Couldn't load the plan. Check the Firestore rules (see setup steps)."; render(); });
 })();
