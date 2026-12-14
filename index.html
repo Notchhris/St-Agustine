@@ -155,6 +155,10 @@
     background:#2a2766;border:1px solid var(--line);padding:10px 16px;border-radius:999px;font-size:.88rem;z-index:20;
   }
   #toast.show{transform:translate(-50%,0)}
+  .code-in{font-size:2rem;letter-spacing:.6em;text-align:center;padding:12px 0 12px .6em;font-weight:700}
+  .code-err{color:#ffb4b4;font-size:.85rem;min-height:1.2em;margin:8px 0 0;text-align:center}
+  .code-who{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:6px}
+  .code-who .av{width:52px;height:52px;font-size:1.3rem}
   .demo{font-size:.78rem;color:#1a1640;background:var(--gold);border-radius:10px;padding:8px 12px;margin-bottom:16px}
 </style>
 </head>
@@ -172,7 +176,7 @@
     </div>
     <label for="fNote">Details (optional)</label>
     <textarea id="fNote" rows="2" maxlength="160" placeholder="Price, link, why it's fun…"></textarea>
-    <div class="two2">
+    <div class="two2" id="addPlanRow">
       <div><label for="fDay">Put it on…</label>
         <select id="fDay"><option value="">Ideas to vote on</option><option value="fri">Friday</option><option value="sat">Saturday</option><option value="sun">Sunday</option></select>
       </div>
@@ -201,6 +205,20 @@
   </form>
 </dialog>
 
+<dialog id="codeDlg">
+  <form id="codeForm" method="dialog">
+    <div class="code-who" id="codeWho"></div>
+    <h3 style="text-align:center;margin-bottom:4px">Enter your code</h3>
+    <p class="note" style="text-align:center;margin:0 0 12px">The 4-digit code you were sent</p>
+    <input id="codeIn" class="code-in" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" aria-label="4-digit code">
+    <p class="code-err" id="codeErr"></p>
+    <div class="actions">
+      <button type="button" class="b ghost" data-close>Back</button>
+      <button type="submit" class="b primary">Enter</button>
+    </div>
+  </form>
+</dialog>
+
 <script type="module">
 /* =====================================================================
    STEP 1 — Paste your Firebase config here (Firebase console →
@@ -218,15 +236,23 @@ const firebaseConfig = {
 
 /* ---------- The crew ---------- */
 const PEOPLE = [
-  { id: "jesus",     name: "Jesus",     color: "#f5c84c", group: "c1" },
-  { id: "estefania", name: "Estefania", color: "#ff9fb2", group: "c1" },
-  { id: "horacio",   name: "Horacio",   color: "#8fb3ff", group: "c2" },
-  { id: "alyssa",    name: "Alyssa",    color: "#c9a7ff", group: "c2" },
-  { id: "angel",     name: "Angel",     color: "#7fe0c4", group: "s" },
-  { id: "christian", name: "Christian", color: "#ffb37a", group: "s" },
+  { id: "jesus",     name: "Jesus",     color: "#f5c84c", group: "c1", key: "d52744ef78d5e50fcb398d806bbae543f2e61fd14c5413584789ec48fde0c06b" },
+  { id: "estefania", name: "Estefania", color: "#ff9fb2", group: "c1", key: "a0301ab453d52425c1d897b57cd6d5bb0e47e1b5bb732de8c37ad74d9aad04c6" },
+  { id: "horacio",   name: "Horacio",   color: "#8fb3ff", group: "c2", key: "660521a263bdd4b54c7b38ca0893936e155b2e660265a9b7668e776b8ccd3e1f" },
+  { id: "alyssa",    name: "Alyssa",    color: "#c9a7ff", group: "c2", key: "ba7ad93a2db5f02dba965369e1bdae8f05ed7349984745b6b72d70c18e748372" },
+  { id: "angel",     name: "Angel",     color: "#7fe0c4", group: "s", key: "62f37dfd42c634a00c4828275ebce29eab0cda4be176faf2c0e89e17f04c4074" },
+  { id: "christian", name: "Christian", color: "#ffb37a", group: "s", key: "2bf00208f01cef899ee9604113937ec2a342993819b280632bd71e7e5e51c0bd" },
 ];
 const P = Object.fromEntries(PEOPLE.map(p => [p.id, p]));
 const MAJORITY = 4;
+/* Only these people can schedule activities and set times */
+const ADMINS = ["horacio", "christian"];
+const isAdmin = () => ADMINS.includes(me);
+/* Codes are stored as hashes so they can't be read from the page source */
+async function hashCode(id, code) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${id}:${code}:st-aug-2027`));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
 
 const DAYS = [
   { id: "fri", name: "Friday",   date: "March 26, 2027" },
@@ -332,7 +358,7 @@ function localStore() {
 }
 
 /* ---------- App state ---------- */
-let me = P[store_get("sta-me")] ? store_get("sta-me") : null;
+let me = (P[store_get("sta-me")] && store_get("sta-key") === P[store_get("sta-me")].key) ? store_get("sta-me") : null;
 let tab = store_get("sta-tab") || "plan";
 let items = null;
 let loadError = null;
@@ -343,7 +369,7 @@ const act = p => p.catch(e => { console.error(e); toast("Couldn't save — check
 
 /* ---------- Views ---------- */
 function whoView() {
-  const pick = p => h("button", { class: "pick", onclick: () => { me = p.id; store_set("sta-me", me); render(); } }, avatar(p.id), p.name);
+  const pick = p => h("button", { class: "pick", onclick: () => openCode(p.id) }, avatar(p.id), p.name);
   const by = g => PEOPLE.filter(p => p.group === g);
   return h("div", { class: "who" },
     h("div", { class: "kicker" }, "March 26 – 28, 2027"),
@@ -363,7 +389,7 @@ function header() {
       h("h1", {}, "St. Augustine"),
       h("p", { class: "tag" }, "a weekend under the stars"),
     ),
-    h("button", { class: "me-chip", title: "Switch person", onclick: () => { me = null; store_set("sta-me", null); render(); } },
+    h("button", { class: "me-chip", title: "Switch person", onclick: () => { if (window.confirm?.("Log out? You'll need your code to get back in.") === false) return; me = null; store_set("sta-me", null); store_set("sta-key", null); render(); } },
       avatar(me), P[me].name),
   );
 }
@@ -395,7 +421,7 @@ function ideaCard(it) {
     ),
     voteRow(it, [
       canDelete ? h("button", { class: "b ghost danger", onclick: () => { if (confirmDelete(it)) act(store.remove(it.id)); } }, "✕") : null,
-      h("button", { class: "b ghost", title: "Add to a day", onclick: () => openPlan(it) }, "📅 Plan"),
+      isAdmin() && n >= MAJORITY ? h("button", { class: "b ghost", title: "Add to a day", onclick: () => openPlan(it) }, "📅 Plan") : null,
     ]),
   );
 }
@@ -415,7 +441,7 @@ function planCard(it) {
     ),
     h("div", { class: "meta" },
       voters(it).length ? h("div", { class: "avs" }, voters(it).map(avatar)) : h("span"),
-      h("div", { class: "btns" },
+      isAdmin() && h("div", { class: "btns" },
         h("button", { class: "b ghost", onclick: () => openPlan(it) }, it.pinned ? "Edit time" : "Move"),
         it.pinned ? null : h("button", { class: "b ghost", onclick: () => act(store.update(it.id, { day: "", time: "" })) }, "Unplan"),
       ),
@@ -442,7 +468,7 @@ function voteView() {
   const ideas = items.filter(i => !i.day).sort((a, b) => voters(b).length - voters(a).length || a.title.localeCompare(b.title));
   const notVoted = ideas.filter(i => !(i.votes || {})[me]).length;
   return [
-    h("p", { class: "intro" }, `Tap ♡ on everything you'd do. ${MAJORITY}+ votes makes it a group favorite — then add it to a day.`
+    h("p", { class: "intro" }, `Tap ♡ on everything you'd do. ${MAJORITY}+ votes makes it a group favorite` + (isAdmin() ? " — then you can add it to a day." : ", and Horacio or Christian will add it to the plan.")
       + (ideas.length ? ` (${notVoted} you haven't voted on)` : "")),
     ideas.length ? ideas.map(ideaCard) : h("div", { class: "empty" }, "Every idea is in the plan! Suggest something new."),
   ];
@@ -477,13 +503,14 @@ document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click
 
 function openAdd() {
   $("#addForm").reset();
+  $("#addPlanRow").style.display = isAdmin() ? "" : "none";
   $("#addDlg").showModal();
   setTimeout(() => $("#fTitle").focus(), 50);
 }
 $("#addForm").addEventListener("submit", e => {
   const title = $("#fTitle").value.trim();
   if (!title) { e.preventDefault(); return; }
-  const day = $("#fDay").value;
+  const day = isAdmin() ? $("#fDay").value : "";
   act(store.add({
     emoji: $("#fEmoji").value.trim() || "✨", title, note: $("#fNote").value.trim(),
     day, time: day ? $("#fTime").value : "", createdBy: me,
@@ -491,7 +518,33 @@ $("#addForm").addEventListener("submit", e => {
   toast(day ? "Added to the plan" : "Idea added — go vote!");
 });
 
+let codeFor = null;
+function openCode(id) {
+  codeFor = id;
+  $("#codeWho").replaceChildren(avatar(id), h("strong", {}, P[id].name));
+  $("#codeIn").value = ""; $("#codeErr").textContent = "";
+  $("#codeDlg").showModal();
+  setTimeout(() => $("#codeIn").focus(), 50);
+}
+$("#codeIn").addEventListener("input", e => {
+  e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4);
+  $("#codeErr").textContent = "";
+  if (e.target.value.length === 4) $("#codeForm").requestSubmit();
+});
+$("#codeForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const id = codeFor, code = $("#codeIn").value;
+  if (!id || code.length !== 4) { $("#codeErr").textContent = "Enter all 4 digits"; return; }
+  if (await hashCode(id, code) !== P[id].key) {
+    $("#codeErr").textContent = "That's not the right code";
+    $("#codeIn").value = ""; return;
+  }
+  me = id; store_set("sta-me", id); store_set("sta-key", P[id].key);
+  $("#codeDlg").close(); render(); toast(`Welcome, ${P[id].name} ✨`);
+});
+
 function openPlan(it) {
+  if (!isAdmin()) return;
   planningId = it.id;
   $("#planTitle").textContent = it.title;
   $("#pDay").value = it.day || "fri";
@@ -500,7 +553,7 @@ function openPlan(it) {
   $("#planDlg").showModal();
 }
 $("#planForm").addEventListener("submit", () => {
-  if (!planningId) return;
+  if (!planningId || !isAdmin()) return;
   const it = items.find(i => i.id === planningId);
   const patch = { time: $("#pTime").value };
   if (!it?.pinned) patch.day = $("#pDay").value;
