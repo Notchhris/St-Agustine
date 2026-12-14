@@ -205,6 +205,19 @@
   </form>
 </dialog>
 
+<dialog id="resetDlg">
+  <form id="resetForm" method="dialog">
+    <h3>Reset the whole trip?</h3>
+    <p class="note" style="margin:0 0 6px">This deletes every vote, suggested idea and planned activity for everyone, and puts back the original ideas and the concert. It can't be undone.</p>
+    <label for="resetIn">Type RESET to confirm</label>
+    <input id="resetIn" autocomplete="off" autocapitalize="characters">
+    <div class="actions">
+      <button type="button" class="b ghost" data-close>Cancel</button>
+      <button type="submit" class="b primary" id="resetGo" disabled style="background:#ff8a8a;border-color:#ff8a8a">Reset</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="codeDlg">
   <form id="codeForm" method="dialog">
     <div class="code-who" id="codeWho"></div>
@@ -336,6 +349,15 @@ async function firebaseStore() {
     update: (id, patch) => fs.updateDoc(ref(id), patch),
     vote: (id, who, on) => fs.updateDoc(ref(id), { ["votes." + who]: on ? true : fs.deleteField() }),
     remove: id => fs.deleteDoc(ref(id)),
+    reset: async () => {   // wipe everything and put the starting ideas back, in one step
+      const snap = await fs.getDocs(col);
+      const batch = fs.writeBatch(db);
+      const seedIds = new Set(SEED.map(s => s.id));
+      snap.docs.forEach(d => { if (!seedIds.has(d.id)) batch.delete(d.ref); });
+      for (const s of SEED) batch.set(ref(s.id), seedDoc(s));
+      batch.set(fs.doc(db, "meta", "seed"), { at: Date.now() });
+      await batch.commit();
+    },
   };
 }
 
@@ -354,6 +376,7 @@ function localStore() {
     update: async (id, patch) => { Object.assign(find(id) || {}, patch); emit(); },
     vote: async (id, who, on) => { const it = find(id); if (!it) return; on ? it.votes[who] = true : delete it.votes[who]; emit(); },
     remove: async id => { items = items.filter(i => i.id !== id); emit(); },
+    reset: async () => { items = SEED.map(s => ({ id: s.id, ...seedDoc(s) })); emit(); },
   };
 }
 
@@ -461,7 +484,8 @@ function planView() {
       h("h2", {}, d.name), h("div", { class: "date" }, d.date),
       list.length ? list.map(planCard) : h("div", { class: "empty" }, "Nothing planned yet — vote on ideas and add the winners."),
     );
-  });
+  }).concat(isAdmin() ? [h("div", { style: "text-align:center;margin-top:34px" },
+    h("button", { class: "b ghost danger", onclick: openReset }, "↺ Reset trip"))] : []);
 }
 
 function voteView() {
@@ -516,6 +540,18 @@ $("#addForm").addEventListener("submit", e => {
     day, time: day ? $("#fTime").value : "", createdBy: me,
   }));
   toast(day ? "Added to the plan" : "Idea added — go vote!");
+});
+
+function openReset() {
+  if (!isAdmin()) return;
+  $("#resetIn").value = ""; $("#resetGo").disabled = true;
+  $("#resetDlg").showModal();
+}
+$("#resetIn").addEventListener("input", e => { $("#resetGo").disabled = e.target.value.trim().toUpperCase() !== "RESET"; });
+$("#resetForm").addEventListener("submit", async e => {
+  if (!isAdmin() || $("#resetIn").value.trim().toUpperCase() !== "RESET") { e.preventDefault(); return; }
+  try { await store.reset(); toast("Trip reset ✨"); }
+  catch (err) { console.error(err); toast("Reset failed — check your connection"); }
 });
 
 let codeFor = null;
