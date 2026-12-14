@@ -334,14 +334,17 @@ async function firebaseStore() {
   const db = fs.getFirestore(initializeApp(firebaseConfig));
   const col = fs.collection(db, "activities");
   const ref = id => fs.doc(db, "activities", id);
-  try {   // add the starting ideas exactly once
+  // Add the starting ideas whenever the trip is empty. The concert can't be deleted
+  // from the site, so if it's missing the database was wiped and needs refilling.
+  try {
     await fs.runTransaction(db, async tx => {
-      const meta = fs.doc(db, "meta", "seed");
-      if ((await tx.get(meta)).exists()) return;
+      if ((await tx.get(ref("concert"))).exists()) return;
       for (const s of SEED) tx.set(ref(s.id), seedDoc(s));
-      tx.set(meta, { at: Date.now() });
     });
-  } catch (e) { console.warn("Seeding skipped:", e); }
+  } catch (e) {
+    console.error("Seeding failed:", e);
+    setTimeout(() => toast("Couldn't add starting ideas: " + (e.code || e.message)), 800);
+  }
   return {
     live: true,
     subscribe: (cb, err) => fs.onSnapshot(col, snap => cb(snap.docs.map(d => ({ id: d.id, ...d.data() }))), err),
@@ -355,7 +358,6 @@ async function firebaseStore() {
       const seedIds = new Set(SEED.map(s => s.id));
       snap.docs.forEach(d => { if (!seedIds.has(d.id)) batch.delete(d.ref); });
       for (const s of SEED) batch.set(ref(s.id), seedDoc(s));
-      batch.set(fs.doc(db, "meta", "seed"), { at: Date.now() });
       await batch.commit();
     },
   };
