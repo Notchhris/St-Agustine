@@ -281,7 +281,7 @@ const DAYS = [
 
 /* ---------- Starting ideas (added once, the first time anyone opens the site) ---------- */
 const SEED = [
-  { id: "concert",    emoji: "🎹", title: "La La Land in Concert", note: "The big night ✨ Add the time & venue once tickets are set.", day: "sat", time: "", pinned: true },
+  { id: "concert",    emoji: "🎹", title: "La La Land in Concert", note: "The big night ✨", day: "sat", time: "", pinned: true },
   { id: "castillo",   emoji: "🏰", title: "Castillo de San Marcos", note: "The 1600s Spanish stone fort on the bay — the city's icon." },
   { id: "stgeorge",   emoji: "🛍️", title: "St. George Street", note: "Pedestrian street of shops, snacks and old-city charm." },
   { id: "lighthouse", emoji: "🗼", title: "St. Augustine Lighthouse", note: "Climb the 219 steps for the best view in town." },
@@ -360,6 +360,11 @@ async function firebaseStore() {
     console.error("Seeding failed:", e);
     setTimeout(() => toast("Couldn't add starting ideas: " + (e.code || e.message)), 800);
   }
+  // One-time cleanup: shorten the concert note saved by the first version
+  try {
+    const c = await fs.getDoc(ref("concert"));
+    if (c.exists() && /Add the time & venue/.test(c.data().note || "")) await fs.updateDoc(ref("concert"), { note: "The big night ✨" });
+  } catch (e) { console.warn(e); }
   return {
     live: true,
     subscribe: (cb, err) => fs.onSnapshot(col, snap => cb(snap.docs.map(d => ({ id: d.id, ...d.data() }))), err),
