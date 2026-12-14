@@ -84,6 +84,10 @@
   .note{color:var(--muted);font-size:.88rem;margin:3px 0 0;line-height:1.4}
   .meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}
   .count{font-size:.8rem;color:var(--muted);margin-left:8px}
+  .links{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .links a{font-size:.78rem;color:var(--text);text-decoration:none;padding:4px 10px;border-radius:999px;
+    background:rgba(255,255,255,.08);border:1px solid var(--line)}
+  .links a:active{background:rgba(255,255,255,.16)}
   .badge{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:700}
   .time{font-size:.8rem;color:var(--gold);font-weight:700;letter-spacing:.04em;margin-bottom:2px}
 
@@ -174,6 +178,8 @@
       <div><label for="fEmoji">Emoji</label><input id="fEmoji" maxlength="4" placeholder="✨"></div>
       <div><label for="fTitle">What is it?</label><input id="fTitle" required maxlength="60" placeholder="Sunset dinner on the bay"></div>
     </div>
+    <label for="fLink">Website link (optional)</label>
+    <input id="fLink" type="url" inputmode="url" maxlength="300" placeholder="https://…">
     <label for="fNote">Details (optional)</label>
     <textarea id="fNote" rows="2" maxlength="160" placeholder="Price, link, why it's fun…"></textarea>
     <div class="two2" id="addPlanRow">
@@ -321,6 +327,15 @@ const avatar = id => {
   const p = P[id]; if (!p) return null;
   return h("span", { class: "av", style: `background:${p.color}`, title: p.name }, p.name[0]);
 };
+/* Links: a website if one was added, otherwise a Google search; plus a map search */
+function links(it) {
+  const q = encodeURIComponent(`${it.title} St. Augustine FL`);
+  const site = /^https:\/\//i.test(it.link || "") ? it.link : `https://www.google.com/search?q=${q}`;
+  const a = (href, label) => h("a", { href, target: "_blank", rel: "noopener" }, label);
+  return h("div", { class: "links" },
+    a(site, it.link ? "🔗 Website" : "🔎 Look it up"),
+    a(`https://www.google.com/maps/search/?api=1&query=${q}`, "📍 Map"));
+}
 const voters = it => Object.keys(it.votes || {}).filter(id => P[id]);
 
 /* ---------- Data stores ---------- */
@@ -441,6 +456,7 @@ function ideaCard(it) {
         n >= MAJORITY ? h("div", { class: "badge" }, "★ Group favorite") : null,
         h("p", { class: "title" }, it.title),
         it.note ? h("p", { class: "note" }, it.note) : null,
+        links(it),
         it.createdBy && P[it.createdBy] ? h("p", { class: "note", style: "font-size:.78rem" }, `Suggested by ${P[it.createdBy].name}`) : null,
       ),
     ),
@@ -462,6 +478,7 @@ function planCard(it) {
         t ? h("div", { class: "time" }, t) : (it.pinned ? h("div", { class: "time" }, "Evening") : null),
         h("p", { class: "title" }, it.title),
         it.note ? h("p", { class: "note" }, it.note) : null,
+        links(it),
       ),
     ),
     h("div", { class: "meta" },
@@ -539,6 +556,7 @@ $("#addForm").addEventListener("submit", e => {
   const day = isAdmin() ? $("#fDay").value : "";
   act(store.add({
     emoji: $("#fEmoji").value.trim() || "✨", title, note: $("#fNote").value.trim(),
+    link: /^https:\/\//i.test($("#fLink").value.trim()) ? $("#fLink").value.trim() : "",
     day, time: day ? $("#fTime").value : "", createdBy: me,
   }));
   toast(day ? "Added to the plan" : "Idea added — go vote!");
