@@ -100,6 +100,12 @@
   .price{font-family:"Playfair Display",serif;font-size:1.7rem;font-weight:700;color:var(--gold);margin:6px 0 0}
   .price small{font-family:"DM Sans",sans-serif;font-size:.8rem;font-weight:500;color:var(--muted)}
   .facts{color:var(--muted);font-size:.82rem;margin:4px 0 0}
+  .pc{list-style:none;padding:0;margin:10px 0 0;font-size:.84rem;line-height:1.35}
+  .pc li{display:flex;gap:8px;margin:4px 0}
+  .pc li::before{flex-shrink:0;font-weight:700;width:14px}
+  .pc.pro li::before{content:"✓";color:#7fe0c4}
+  .pc.con li::before{content:"✕";color:#ff9f9f}
+  .pc.con li{color:var(--muted)}
   .badge{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:700}
   .time{font-size:.8rem;color:var(--gold);font-weight:700;letter-spacing:.04em;margin-bottom:2px}
 
@@ -314,19 +320,27 @@ const SEED = [
 const STAY_URL = id => `https://www.airbnb.com/rooms/${id}?check_in=2027-03-26&check_out=2027-03-28&adults=6`;
 const PICS = (base, files) => files.map(f => `https://a0.muscache.com/im/pictures/${base}/${f}?im_w=720`);
 const STAYS = [
-  { id: "fullerwood", room: "46548196", total: 977.86,
+  { id: "fullerwood", pros: ["4.98★ from 102 reviews · Guest favorite · Superhost", "Closest to the beach (~5 min); ~1.5 mi to downtown, quiet street", "Beds fit us well: 2 king rooms for the couples, twin beds for the singles", "Fenced backyard with gas BBQ, ping pong, parking for 3 cars"],
+    cons: ["Most expensive: ~$52 more per person than the cheapest", "No pool or hot tub", "Booker has to be 21+, no parties"],
+    room: "46548196", total: 977.86,
     title: "Stunning Home Close to Beach & Downtown",
     facts: "Fullerwood · 3 bedrooms · 5 beds · 2 baths",
     pics: PICS("miso/Hosting-46548196/original", ["99800131-df6f-4d8b-a355-6e953b6a9d27.jpeg","974352ec-cd47-4189-b52c-60d24621c185.jpeg","33ad2915-acfa-4977-a53f-abb57df2370a.jpeg","b84f475b-b3e9-4ef8-b1c8-d64da5095d1d.jpeg","fea4eeb0-3d9e-4287-9683-3e56e2a44e35.jpeg","2cf54bd5-12d3-4872-8978-215eae71efc9.jpeg","361b24aa-ca71-4cab-bf17-c4efcd31428e.jpeg"]) },
-  { id: "stylish", room: "1562493206378846667", total: 678.87,
+  { id: "stylish", pros: ["5.0★ from 58 reviews · Guest favorite · Superhost", "Most beds (6) — every room has an extra single bed", "Fenced backyard with grill and fire pit", "Single-level, easy keypad self check-in"],
+    cons: ["Farthest out: ~8 min drive to downtown, ~12 min to the beach", "Location is its lowest score (4.7); listing warns of neighborhood noise", "No pets, no pool"],
+    room: "1562493206378846667", total: 678.87,
     title: "Stylish & Spacious, Near Downtown",
     facts: "~8 min to downtown · 3 bedrooms · 6 beds · 2 baths",
     pics: PICS("prohost-api/Hosting-1562493206378846667/original", ["c9ed6f7a-df9b-4c23-8c42-55f1da3c3c4c.jpeg","ab3dc156-396b-45c6-8b9a-72424fc2ca4c.jpeg","2d1dec74-acd8-4493-8c03-71042325c5cd.jpeg","c0d1f855-d271-4cb9-bfd2-7eb60fe06099.jpeg","0bea249e-03cb-4170-9960-a7d2c5703f63.jpeg","f3f474e3-9a66-47b3-bfb3-030525b3f12b.jpeg","70422763-9e02-4071-8146-80957db4cb99.jpeg","1e9cad55-40d2-44f4-8d35-f58b80084514.jpeg"]) },
-  { id: "rollins", room: "1819007326923187823", total: 663.50,
+  { id: "rollins", pros: ["Cheapest option", "~1 mile to the historic district, walkable to West King cafes & breweries", "Covered patio, grill, fire pit, yard games and 2 bikes"],
+    cons: ["Only 1 bathroom for 6 people", "Brand-new host with just 4 reviews", "3 queen beds: the two singles would share a bed", "Location score 4.5"],
+    room: "1819007326923187823", total: 663.50,
     title: "Rollins House, 1 Mile to Historic Downtown",
     facts: "West King · 3 bedrooms · 3 queen beds · 1 bath",
     pics: PICS("hosting/Hosting-1819007326923187823/original", ["f6d7368c-5ef4-4da6-bd0c-35236c76f1e4.jpeg","78811d62-28db-4407-afe6-3f8544a31481.jpeg","f708f33e-2322-4741-9c72-bdf3ed58d640.jpeg","4e38eb19-7c8c-4184-86fa-ad4fa3244c77.png","22fa1d71-3fc5-4860-b1be-6bb55273f620.png","6b436542-b620-4173-8334-ca37bff1c1f9.png","6e2f6270-cee2-4967-83bd-7b74a4768ef7.png","f47199e2-6924-4461-9423-c77b3ac600e9.png"]) },
-  { id: "designer", room: "557205886286358412", total: 916.97,
+  { id: "designer", pros: ["Superhost with 15 years of hosting", "2 baths, each with a soaking tub, plus a gas fireplace", "Modern open layout in quiet West King, near breweries & cafes"],
+    cons: ["2nd most expensive", "Only 7 reviews (4.86★)", "Beds: 2 kings + 1 double, so the singles share a bed", "No grill or yard games listed; parking for 2–3 cars"],
+    room: "557205886286358412", total: 916.97,
     title: "Modern Designer's Retreat, Lofted & Airy",
     facts: "West King · 3 bedrooms · 2 king + 1 double · 2 baths",
     pics: PICS("prohost-api/Hosting-557205886286358412/original", ["1f3b872a-7145-48ae-beba-c74fc6f273b2.jpeg","8848d9d8-6727-4b21-939a-b868936dfce2.jpeg","3a5dc065-31c7-4003-9614-e0c22e42d9de.jpeg","0732e92c-c769-48d1-8625-38493b3e1dcc.jpeg","8341ed4e-b91f-4215-b15b-7379c119e31b.jpeg"]) },
@@ -599,6 +613,8 @@ function stayView() {
           h("p", { class: "facts" }, s.facts),
           h("p", { class: "price" }, money(s.total / PEOPLE.length), " ", h("small", {}, "per person")),
           h("p", { class: "facts" }, `${money(s.total)} total for 2 nights`),
+          h("ul", { class: "pc pro" }, s.pros.map(t => h("li", {}, t))),
+          h("ul", { class: "pc con" }, s.cons.map(t => h("li", {}, t))),
           h("div", { class: "links" }, h("a", { href: STAY_URL(s.room), target: "_blank", rel: "noopener" }, "🏠 View on Airbnb")),
           h("div", { class: "meta" },
             h("div", { style: "display:flex;align-items:center" },
